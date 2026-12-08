@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sarf-sandy.vercel.app/sitemap.xml
