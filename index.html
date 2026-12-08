@@ -63,7 +63,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mute)}
 <script>
 var CUR=[["USD","الدولار الأمريكي",1],["EUR","اليورو",0.862],["GBP","الجنيه الإسترليني",0.739],["TRY","الليرة التركية",48.52],["SAR","الريال السعودي",3.7556],["AED","الدرهم الإماراتي",3.6725],["EGP","الجنيه المصري",51.36],["KWD","الدينار الكويتي",0.307],["JOD","الدينار الأردني",0.709],["QAR","الريال القطري",3.64],["ILS","الشيكل",3.034],["IQD","الدينار العراقي",1310],["LBP","الليرة اللبنانية",89500],["MAD","الدرهم المغربي",9.2],["DZD","الدينار الجزائري",132],["TND","الدينار التونسي",2.95],["JPY","الين الياباني",150],["CNY","اليوان الصيني",7.2]];
 var R={},N={};CUR.forEach(function(c){R[c[0]]=c[2];N[c[0]]=c[1]});
-var S={amt:100,from:"USD",to:"TRY",favs:["TRY","SAR","EGP","EUR","AED"],live:false,upd:""};
+var S={amt:100,from:"USD",to:"TRY",favs:["TRY","SAR","EGP","SYP","EUR","AED"],live:false,upd:""};
 try{var sv=JSON.parse(localStorage.getItem("sarf")||"null");if(sv&&sv.favs)S.favs=sv.favs}catch(e){}
 function save(){try{localStorage.setItem("sarf",JSON.stringify({favs:S.favs}))}catch(e){}}
 function rate(f,t){return R[t]/R[f]}
@@ -72,7 +72,7 @@ function opts(sel){return CUR.map(function(c){return '<option value="'+c[0]+'"'+
 function stamp(){if(!S.live)return "تعذر جلب الأسعار الحالية الآن، والمعروض أسعار تقريبية.";var d=new Date(S.upd);return "آخر تحديث: "+(isNaN(d)?S.upd:d.toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"}))}
 function home(){
 var isF=S.favs.indexOf(S.to)>-1;
-var favs=S.favs.filter(function(c){return c!=S.from}).map(function(c){return '<button class="fav" data-to="'+c+'"'+(c==S.to?' aria-current="true"':"")+'><span><b>'+N[c]+'</b><em>'+c+'</em></span><span class="v">'+fmt(rate(S.from,c))+'</span></button>'}).join("");
+var favs=S.favs.filter(function(c){return c!=S.from&&R[c]}).map(function(c){return '<button class="fav" data-to="'+c+'"'+(c==S.to?' aria-current="true"':"")+'><span><b>'+N[c]+'</b><em>'+c+'</em></span><span class="v">'+fmt(rate(S.from,c))+'</span></button>'}).join("");
 return '<section class="card"><label for="amt">المبلغ</label><input id="amt" class="amt" inputmode="decimal" value="'+S.amt+'">'+
 '<div class="pair"><div><label for="from">من</label><select id="from">'+opts(S.from)+'</select></div><button class="swap" id="swap" aria-label="تبديل العملتين">⇄</button><div><label for="to">إلى</label><select id="to">'+opts(S.to)+'</select></div></div>'+
 '<div class="res"><small>النتيجة</small><div class="big" id="out"></div><div class="rate" id="rt"></div><div class="row" style="margin-top:10px"><span class="note" style="margin:0">'+stamp()+'</span><button class="star" id="star" aria-pressed="'+isF+'">'+(isF?"★ في المفضلة":"☆ أضف للمفضلة")+'</button></div></div></section>'+
@@ -89,7 +89,14 @@ q("from").onchange=function(e){S.from=e.target.value;render()};q("to").onchange=
 q("swap").onclick=function(){var t=S.from;S.from=S.to;S.to=t;render()};
 q("star").onclick=function(){var i=S.favs.indexOf(S.to);i>-1?S.favs.splice(i,1):S.favs.push(S.to);save();render()};
 [].forEach.call(document.querySelectorAll("[data-to]"),function(b){b.onclick=function(){S.to=b.dataset.to;render()}})}
-function load(){fetch("/api/rates").then(function(r){return r.json()}).then(function(d){if(d&&d.rates){Object.keys(R).forEach(function(k){if(d.rates[k])R[k]=d.rates[k]});S.live=true;S.upd=d.updated||""}}).catch(function(){}).then(function(){var a=document.activeElement;if(!a||a.tagName!="INPUT")render()})}
+var PRI=["USD","EUR","GBP","TRY","SAR","AED","EGP","SYP","IQD","LBP","JOD","KWD","QAR","BHD","OMR","ILS","MAD","DZD","TND","LYD","SDG","YER"];
+var DN=null;try{DN=new Intl.DisplayNames(["ar"],{type:"currency"})}catch(e){}
+function nm(c){try{return(DN&&DN.of(c))||c}catch(e){return c}}
+function build(rt){var ks=Object.keys(rt).filter(function(k){return typeof rt[k]=="number"&&rt[k]>0});
+var pr=PRI.filter(function(k){return rt[k]>0}),rest=ks.filter(function(k){return PRI.indexOf(k)<0}).sort(function(a,b){return nm(a).localeCompare(nm(b),"ar")});
+CUR=pr.concat(rest).map(function(k){return[k,nm(k),rt[k]]});R={};N={};CUR.forEach(function(c){R[c[0]]=c[2];N[c[0]]=c[1]});
+if(!R[S.from])S.from="USD";if(!R[S.to])S.to="TRY"}
+function load(){fetch("/api/rates").then(function(r){return r.json()}).then(function(d){if(d&&d.rates){build(d.rates);S.live=true;S.upd=d.updated||""}}).catch(function(){}).then(function(){var a=document.activeElement;if(!a||a.tagName!="INPUT")render()})}
 window.addEventListener("hashchange",render);render();load();setInterval(load,600000);
 </script>
 </body>
