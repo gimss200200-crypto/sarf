@@ -3,6 +3,7 @@ var B=document.body,L=B.dataset.lang,T=window.T||{};
 var $=function(i){return document.getElementById(i)};
 Array.prototype.forEach.call(document.querySelectorAll(".lang a"),function(a){a.addEventListener("click",function(){try{localStorage.setItem("lang",a.dataset.l)}catch(e){}})});
 try{localStorage.setItem("lang",L)}catch(e){}
+var mn=document.querySelector(".menu");if(mn){document.addEventListener("click",function(e){if(!mn.contains(e.target))mn.removeAttribute("open")});document.addEventListener("keydown",function(e){if(e.key=="Escape")mn.removeAttribute("open")})}
 if(!$("amt"))return;
 var LOC={ar:"ar-u-nu-latn",tr:"tr-TR",en:"en-US"}[L],TVL={ar:"ar_AE",tr:"tr",en:"en"}[L];
 var PRI=["USD","EUR","GBP","TRY","SAR","AED","EGP","SYP","IQD","LBP","JOD","KWD","QAR","BHD","OMR","ILS","MAD","DZD","TND","LYD","SDG","YER"];
