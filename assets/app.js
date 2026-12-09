@@ -9,6 +9,7 @@ var LOC={ar:"ar-u-nu-latn",tr:"tr-TR",en:"en-US"}[L],TVL={ar:"ar_AE",tr:"tr",en:
 var PRI=["USD","EUR","GBP","TRY","SAR","AED","EGP","SYP","IQD","LBP","JOD","KWD","QAR","BHD","OMR","ILS","MAD","DZD","TND","LYD","SDG","YER"];
 var PAIRS=[["USD","TRY"],["TRY","SYP"],["USD","SYP"],["EUR","TRY"]];
 var SUP="USD EUR GBP TRY JPY CHF CAD AUD SAR AED EGP KWD QAR JOD ILS CNY".split(" ");
+var STEPS=[1,5,10,50,100,500,1000];
 var DN=null;try{DN=new Intl.DisplayNames([L],{type:"currency"})}catch(e){}
 function nm(c){try{return(DN&&DN.of(c))||c}catch(e){return c}}
 var R=null,S={amt:100,from:B.dataset.from,to:B.dataset.to};
@@ -24,9 +25,13 @@ var c=document.createElement("div");c.className="tradingview-widget-container";c
 var s=document.createElement("script");s.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";s.async=true;
 s.text=JSON.stringify({autosize:true,symbol:"FX_IDC:"+f+t,interval:"60",timezone:"Etc/UTC",theme:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light",style:"1",locale:TVL,allow_symbol_change:false,studies:["RSI@tv-basicstudies"],support_host:"https://www.tradingview.com"});
 c.appendChild(s);el.appendChild(c)}
+function qtable(){var qt=$("qtable");if(!qt||!R)return;
+var r=rate(S.from,S.to),h1=T.qfrom||S.from,h2=T.qto||S.to;
+qt.innerHTML='<table class="qtable"><thead><tr><th>'+h1+' ('+S.from+')</th><th>'+h2+' ('+S.to+')</th></tr></thead><tbody>'+
+STEPS.map(function(x){return'<tr><td>'+fmt(x)+' '+S.from+'</td><td>'+fmt(x*r)+' '+S.to+'</td></tr>'}).join("")+'</tbody></table>'}
 function show(){var v=parseFloat(String(S.amt).replace(/,/g,""))||0;
 $("out").innerHTML=fmt(v*rate(S.from,S.to))+"<span>"+S.to+"</span>";$("rt").textContent="1 "+S.from+" = "+fmt(rate(S.from,S.to))+" "+S.to;
-var sy=$("synote");if(sy)sy.hidden=!(S.from=="SYP"||S.to=="SYP")}
+var sy=$("synote");if(sy)sy.hidden=!(S.from=="SYP"||S.to=="SYP");qtable()}
 function pop(){$("pop").innerHTML=PAIRS.filter(function(p){return R[p[0]]&&R[p[1]]}).map(function(p){return'<a href="/'+L+"/"+p[0].toLowerCase()+"-"+p[1].toLowerCase()+'/"><b>'+p[0]+"/"+p[1]+"</b><span>"+fmt(rate(p[0],p[1]))+"</span></a>"}).join("")}
 function bind(){$("amt").oninput=function(e){S.amt=e.target.value;show()};
 $("from").onchange=function(e){S.from=e.target.value;show();chart()};$("to").onchange=function(e){S.to=e.target.value;show();chart()};
