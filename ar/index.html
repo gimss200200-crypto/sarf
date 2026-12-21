@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الصرف أول بأول | أسعار العملات اليوم لحظياً وأدلة الصرف</title>
-  <meta name="description" content="تابع أسعار صرف الدولار واليورو والجنيه الإسترليني مقابل الليرة التركية والريال السعودي والجنيه المصري وفق البيانات المرجعية مع محول عملات وشروحات مبسطة." />
+  <meta name="description" content="تابع أسعار صرف العملات المرجعية لحظياً مع محول عملات، جدول تحويلات سريعة، رسم بياني، وشروحات مبسطة لفهم سوق الصرف." />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root { --primary:#047857; --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; }
     * { box-sizing:border-box; }
@@ -21,15 +22,19 @@
     h1 { margin:0 0 8px; font-size:1.65rem; }
     h2 { margin:0 0 12px; font-size:1.25rem; }
     .muted { color:var(--muted); font-size:.92rem; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:16px; }
-    .pair-card { display:block; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; text-decoration:none; color:var(--text); }
-    .pair-card:hover { border-color:var(--primary); }
-    .pair-code { color:var(--primary); font-weight:700; font-size:.9rem; }
-    .rate { font-size:1.75rem; font-weight:800; margin:8px 0 4px; }
-    .converter { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; align-items:end; }
+    .status-warn { color:#b45309; background:#fffbeb; border:1px solid #fde68a; padding:8px 12px; border-radius:8px; display:inline-block; margin-top:8px; font-size:.88rem; }
+    .converter { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end; }
     label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; font-weight:600; }
     input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:1rem; background:#fff; }
     .result-box { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px 16px; border-radius:8px; font-weight:800; font-size:1.15rem; margin-top:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:14px; }
+    .pair-card { display:block; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; text-decoration:none; color:var(--text); }
+    .pair-card:hover { border-color:var(--primary); }
+    .pair-code { color:var(--primary); font-weight:700; font-size:.9rem; }
+    .rate { font-size:1.6rem; font-weight:800; margin:6px 0 2px; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:.95rem; }
+    th, td { border:1px solid var(--border); padding:10px 12px; text-align:right; }
+    th { background:#f1f5f9; font-weight:700; }
     .faq-item { background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:14px; margin-top:10px; }
     .faq-item h3 { margin:0 0 6px; font-size:1rem; }
     .faq-item p { margin:0; font-size:.93rem; color:var(--muted); }
@@ -44,10 +49,12 @@
       <a href="/ar/" class="brand">الصرف أول بأول</a>
       <nav class="links">
         <a href="/ar/">الرئيسية</a>
-        <a href="/ar/usd-try.html">دولار/ليرة تركية</a>
-        <a href="/ar/eur-try.html">يورو/ليرة تركية</a>
-        <a href="/ar/guides.html">الأدلة والمقالات</a>
-        <a href="/ar/about.html">من نحن</a>
+        <a href="/ar/usd-try/">USD/TRY</a>
+        <a href="/ar/eur-try/">EUR/TRY</a>
+        <a href="/ar/about/">عن الموقع</a>
+        <a href="/ar/privacy/">الخصوصية</a>
+        <a href="/ar/terms/">شروط الاستخدام</a>
+        <a href="/ar/contact/">اتصل بنا</a>
       </nav>
     </div>
   </header>
@@ -56,9 +63,9 @@
     <section class="hero">
       <h1>أسعار صرف العملات اليوم — بيانات مرجعية محدثة</h1>
       <p class="muted">
-        منصة عربية لمتابعة أسعار صرف العملات الرئيسية مقابل الليرة التركية والريال السعودي والجنيه المصري، مع محول فوري وشروحات تساعدك على فهم آلية التسعير والفروق بين البنوك ومكاتب الصرافة.
+        منصة عربية لمتابعة أسعار الصرف المرجعية مع محول عملات فوري، جدول تحويلات سريعة، رسم بياني، وشروحات تساعدك على فهم الفروق بين البنوك ومكاتب الصرافة.
       </p>
-      <p class="muted" id="updatedAt">جاري تحميل آخر تحديث...</p>
+      <div id="statusBox" class="muted">جاري جلب أحدث الأسعار من المصدر...</div>
     </section>
 
     <section class="card">
@@ -71,23 +78,25 @@
         <div>
           <label for="fromCurrency">من</label>
           <select id="fromCurrency">
-            <option value="USD" selected>دولار أمريكي (USD)</option>
-            <option value="EUR">يورو (EUR)</option>
-            <option value="GBP">جنيه إسترليني (GBP)</option>
-            <option value="TRY">ليرة تركية (TRY)</option>
-            <option value="SAR">ريال سعودي (SAR)</option>
-            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="USD" selected>USD - دولار أمريكي</option>
+            <option value="EUR">EUR - يورو</option>
+            <option value="GBP">GBP - جنيه إسترليني</option>
+            <option value="TRY">TRY - ليرة تركية</option>
+            <option value="SAR">SAR - ريال سعودي</option>
+            <option value="AED">AED - درهم إماراتي</option>
+            <option value="EGP">EGP - جنيه مصري</option>
           </select>
         </div>
         <div>
           <label for="toCurrency">إلى</label>
           <select id="toCurrency">
-            <option value="TRY" selected>ليرة تركية (TRY)</option>
-            <option value="USD">دولار أمريكي (USD)</option>
-            <option value="EUR">يورو (EUR)</option>
-            <option value="GBP">جنيه إسترليني (GBP)</option>
-            <option value="SAR">ريال سعودي (SAR)</option>
-            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="TRY" selected>TRY - ليرة تركية</option>
+            <option value="USD">USD - دولار أمريكي</option>
+            <option value="EUR">EUR - يورو</option>
+            <option value="GBP">GBP - جنيه إسترليني</option>
+            <option value="SAR">SAR - ريال سعودي</option>
+            <option value="AED">AED - درهم إماراتي</option>
+            <option value="EGP">EGP - جنيه مصري</option>
           </select>
         </div>
       </div>
@@ -95,60 +104,81 @@
     </section>
 
     <section style="margin-top:24px;">
-      <h2>أزواج العملات الرئيسية</h2>
+      <h2>أزواج شائعة</h2>
       <div class="grid">
-        <a class="pair-card" href="/ar/usd-try.html">
+        <a class="pair-card" href="/ar/usd-try/">
           <div class="pair-code">USD / TRY</div>
           <div>الدولار مقابل الليرة التركية</div>
           <div class="rate" id="rate-usd-try">—</div>
-          <div class="muted">اضغط لعرض الشرح والتحليل ←</div>
+          <div class="muted">تفاصيل الزوج ←</div>
         </a>
-        <a class="pair-card" href="/ar/eur-try.html">
+        <a class="pair-card" href="/ar/eur-try/">
           <div class="pair-code">EUR / TRY</div>
           <div>اليورو مقابل الليرة التركية</div>
           <div class="rate" id="rate-eur-try">—</div>
-          <div class="muted">اضغط لعرض الشرح والتحليل ←</div>
+          <div class="muted">تفاصيل الزوج ←</div>
         </a>
-        <div class="pair-card">
-          <div class="pair-code">GBP / TRY</div>
-          <div>الإسترليني مقابل الليرة التركية</div>
-          <div class="rate" id="rate-gbp-try">—</div>
-          <div class="muted">سعر مرجعي محدث</div>
-        </div>
         <div class="pair-card">
           <div class="pair-code">USD / SAR</div>
           <div>الدولار مقابل الريال السعودي</div>
           <div class="rate" id="rate-usd-sar">—</div>
-          <div class="muted">سعر مرجعي محدث</div>
+          <div class="muted">سعر مرجعي</div>
         </div>
         <div class="pair-card">
           <div class="pair-code">USD / EGP</div>
           <div>الدولار مقابل الجنيه المصري</div>
           <div class="rate" id="rate-usd-egp">—</div>
-          <div class="muted">سعر مرجعي محدث</div>
+          <div class="muted">سعر مرجعي</div>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <h2>كيف تُقرأ أسعار الصرف المرجعية؟</h2>
+      <h2>جدول تحويلات سريعة (مقابل USD)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>المبلغ (USD)</th>
+            <th>TRY</th>
+            <th>EUR</th>
+            <th>SAR</th>
+            <th>EGP</th>
+          </tr>
+        </thead>
+        <tbody id="quickTableBody">
+          <tr><td colspan="5">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>مقارنة مرجعية سريعة للعملات مقابل الدولار</h2>
+      <canvas id="ratesChart" height="110"></canvas>
+    </section>
+
+    <section class="card">
+      <h2>كيف تستخدم محوّل العملات وتفهم أسعار الصرف؟</h2>
       <p>
-        يعرض هذا الموقع <strong>السعر المرجعي العالمي (Mid-Market Rate)</strong>، وهو نقطة المنتصف بين سعري الشراء والبيع في الأسواق الدولية. عند إجراء تحويل فعلي عبر بنك أو مكتب صرافة، ستلاحظ وجود فارق يُعرف بالسبريد (Spread) يغطي تكاليف التشغيل وهامش الربح.
+        يعرض موقع «الصرف أول بأول» أسعار الصرف المرجعية المستندة إلى بيانات الأسواق العالمية، مع توضيح وقت آخر تحديث أسفل الصفحة. عند التحويل عبر بنك أو مكتب صرافة، يظهر فرق يُعرف بالسبريد (Spread) يغطي تكاليف التشغيل والسيولة.
       </p>
       <p>
-        للمزيد من التفاصيل العملية حول الفروق السعرية والعوامل الاقتصادية المؤثرة في الليرة التركية، يمكنك زيارة قسم <a href="/ar/guides.html" style="color:var(--primary);font-weight:700;">الأدلة والمقالات التعليمية</a>.
+        للحصول على أفضل قيمة، قارن بين السعر المعروض هنا وعروض أكثر من جهة مالية في مدينتك، وانتبه إلى عطلات نهاية الأسبوع العالمية حيث تتوقف بعض الأسواق.
       </p>
     </section>
 
     <section class="card">
       <h2>الأسئلة الشائعة</h2>
       <div class="faq-item">
-        <h3>لماذا يختلف سعر الصرافة عن السعر المعروض في الموقع؟</h3>
-        <p>لأن السعر المعروض هو مؤشر مرجعي للأسواق العالمية، بينما تضيف البنوك ومكاتب الصرافة هامش ربح ورسوم تنفيذ تختلف من جهة لأخرى.</p>
+        <h3>كم مرة يتم تحديث أسعار العملات في الموقع؟</h3>
+        <p>تُحدّث البيانات المرجعية تلقائياً من مزود البيانات عند تحميل الصفحة ويظهر التاريخ والوقت الفعلي للتحديث.</p>
       </div>
       <div class="faq-item">
-        <h3>هل الأسعار المعروضة مناسبة للاعتماد القانوني أو التداول؟</h3>
-        <p>الأسعار إرشادية ومعلوماتية فقط، ولا تُعد توصية استثمارية أو سعراً ملزماً لأي معاملة مالية.</p>
+        <h3>هل يمكنني شراء أو بيع العملات عبر الموقع؟</h3>
+        <p>لا، الموقع أداة معلوماتية وإرشادية فقط لعرض أسعار الصرف وحساب التحويلات ولا يقدم أي خدمات صرافة أو وساطة مالية.</p>
+      </div>
+      <div class="faq-item">
+        <h3>لماذا يختلف السعر المعروض أحياناً عن سعر الصراف في مدينتي؟</h3>
+        <p>لأن الأسعار المعروضة مرجعية عامة، بينما يحدد كل بنك أو مكتب صرافة سعره الخاص بناءً على العرض والطلب والعمولات المحلية.</p>
       </div>
     </section>
   </main>
@@ -156,44 +186,98 @@
   <footer>
     <div class="container">
       <div class="footer-links">
-        <a href="/ar/about.html">من نحن</a>
-        <a href="/ar/privacy.html">سياسة الخصوصية</a>
-        <a href="/ar/terms.html">شروط الاستخدام</a>
-        <a href="/ar/contact.html">اتصل بنا</a>
+        <a href="/ar/about/">عن الموقع</a>
+        <a href="/ar/privacy/">سياسة الخصوصية</a>
+        <a href="/ar/terms/">شروط الاستخدام</a>
+        <a href="/ar/contact/">اتصل بنا</a>
       </div>
       <p class="disclaimer">
-        إخلاء مسؤولية: جميع أسعار الصرف المعروضة هي بيانات مرجعية إرشادية يتم جلبها من ExchangeRate-API ولا تُعد استشارة مالية أو سعراً ملزماً. © 2026 الصرف أول بأول.
+        التنبيه المهم: هذا الموقع لا يبيع ولا يشتري العملات، والأسعار إرشادية وليست للتداول. © الصرف أول بأول
       </p>
     </div>
   </footer>
 
   <script>
     let ratesMap = null;
+    let chartInstance = null;
+
     async function loadRates() {
+      const statusBox = document.getElementById("statusBox");
       try {
-        const res = await fetch("https://open.er-api.com/v6/latest/USD");
+        const res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        if (!res.ok) throw new Error("fetch failed");
         const data = await res.json();
         ratesMap = data.rates;
-        document.getElementById("updatedAt").textContent = "آخر تحديث مرجعي: " + data.time_last_update_utc;
-        document.getElementById("rate-usd-try").textContent = ratesMap.TRY.toFixed(4);
-        document.getElementById("rate-eur-try").textContent = (ratesMap.TRY / ratesMap.EUR).toFixed(4);
-        document.getElementById("rate-gbp-try").textContent = (ratesMap.TRY / ratesMap.GBP).toFixed(4);
+
+        const nowFormatted = new Date().toLocaleString("ar-EG");
+        statusBox.className = "muted";
+        statusBox.textContent = `آخر تحديث حي: ${nowFormatted} (مصدر المرجع: ${data.time_last_update_utc})`;
+
+        const usdTry = ratesMap.TRY;
+        const eurTry = ratesMap.TRY / ratesMap.EUR;
+        document.getElementById("rate-usd-try").textContent = usdTry.toFixed(4);
+        document.getElementById("rate-eur-try").textContent = eurTry.toFixed(4);
         document.getElementById("rate-usd-sar").textContent = ratesMap.SAR.toFixed(4);
         document.getElementById("rate-usd-egp").textContent = ratesMap.EGP.toFixed(4);
+
+        renderQuickTable();
+        renderChart();
         convert();
       } catch (e) {
-        document.getElementById("updatedAt").textContent = "تعذر تحديث الأسعار حالياً، يرجى إعادة المحاولة.";
+        statusBox.className = "status-warn";
+        statusBox.textContent = "تعذر تحديث الأسعار الحية حالياً؛ يُرجى إعادة تحميل الصفحة للتحقق من السعر الفعلي.";
+        document.getElementById("resultBox").textContent = "البيانات الحية غير متاحة مؤقتاً";
       }
     }
+
+    function renderQuickTable() {
+      const amounts = [1, 10, 50, 100, 500, 1000];
+      const tbody = document.getElementById("quickTableBody");
+      tbody.innerHTML = amounts.map(a => `
+        <tr>
+          <td>${a} USD</td>
+          <td>${(a * ratesMap.TRY).toFixed(2)}</td>
+          <td>${(a * ratesMap.EUR).toFixed(2)}</td>
+          <td>${(a * ratesMap.SAR).toFixed(2)}</td>
+          <td>${(a * ratesMap.EGP).toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("ratesChart");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["TRY", "EUR", "GBP", "SAR", "AED", "EGP"],
+          datasets: [{
+            label: "قيمة 1 USD بالعملات المختارة (مرجعي)",
+            data: [
+              ratesMap.TRY,
+              ratesMap.EUR,
+              ratesMap.GBP,
+              ratesMap.SAR,
+              ratesMap.AED,
+              ratesMap.EGP
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: true } } }
+      });
+    }
+
     function convert() {
       if (!ratesMap) return;
       const amount = parseFloat(document.getElementById("amount").value) || 0;
       const from = document.getElementById("fromCurrency").value;
       const to = document.getElementById("toCurrency").value;
-      const usdAmount = amount / ratesMap[from];
-      const converted = usdAmount * ratesMap[to];
-      document.getElementById("resultBox").textContent = `${amount.toLocaleString("en-US")} ${from} = ${converted.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${to}`;
+      const converted = (amount / ratesMap[from]) * ratesMap[to];
+      document.getElementById("resultBox").textContent =
+        `${amount.toLocaleString("en-US")} ${from} = ${converted.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${to}`;
     }
+
     document.getElementById("amount").addEventListener("input", convert);
     document.getElementById("fromCurrency").addEventListener("change", convert);
     document.getElementById("toCurrency").addEventListener("change", convert);
