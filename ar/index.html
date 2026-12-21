@@ -26,12 +26,12 @@
     .converter { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; align-items:end; }
     label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; font-weight:600; }
     input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:1rem; background:#fff; }
-    .result-box { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px 16px; border-radius:8px; font-weight:800; font-size:1.15rem; margin-top:14px; }
+    .result-box { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:12px 16px; border-radius:8px; font-weight:800; font-size:1.15rem; margin-top:14px; text-align:left; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:14px; }
     .pair-card { display:block; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; text-decoration:none; color:var(--text); }
     .pair-card:hover { border-color:var(--primary); }
     .pair-code { color:var(--primary); font-weight:700; font-size:.9rem; }
-    .rate { font-size:1.6rem; font-weight:800; margin:6px 0 2px; }
+    .rate { font-size:1.6rem; font-weight:800; margin:6px 0 2px; direction:ltr; text-align:right; }
     table { width:100%; border-collapse:collapse; margin-top:10px; font-size:.95rem; }
     th, td { border:1px solid var(--border); padding:10px 12px; text-align:right; }
     th { background:#f1f5f9; font-weight:700; }
@@ -73,7 +73,7 @@
       <div class="converter">
         <div>
           <label for="amount">المبلغ</label>
-          <input id="amount" type="number" value="100" min="0" step="any" />
+          <input id="amount" type="number" value="100" min="0" step="any" dir="ltr" />
         </div>
         <div>
           <label for="fromCurrency">من</label>
@@ -226,7 +226,7 @@
       } catch (e) {
         statusBox.className = "status-warn";
         statusBox.textContent = "تعذر تحديث الأسعار الحية حالياً؛ يُرجى إعادة تحميل الصفحة للتحقق من السعر الفعلي.";
-        document.getElementById("resultBox").textContent = "البيانات الحية غير متاحة مؤقتاً";
+        document.getElementById("resultBox").innerHTML = `<span dir="ltr" style="unicode-bidi:isolate;">Live rates unavailable</span>`;
       }
     }
 
@@ -235,11 +235,11 @@
       const tbody = document.getElementById("quickTableBody");
       tbody.innerHTML = amounts.map(a => `
         <tr>
-          <td>${a} USD</td>
-          <td>${(a * ratesMap.TRY).toFixed(2)}</td>
-          <td>${(a * ratesMap.EUR).toFixed(2)}</td>
-          <td>${(a * ratesMap.SAR).toFixed(2)}</td>
-          <td>${(a * ratesMap.EGP).toFixed(2)}</td>
+          <td dir="ltr">${a} USD</td>
+          <td dir="ltr">${(a * ratesMap.TRY).toFixed(2)}</td>
+          <td dir="ltr">${(a * ratesMap.EUR).toFixed(2)}</td>
+          <td dir="ltr">${(a * ratesMap.SAR).toFixed(2)}</td>
+          <td dir="ltr">${(a * ratesMap.EGP).toFixed(2)}</td>
         </tr>
       `).join("");
     }
@@ -274,8 +274,8 @@
       const from = document.getElementById("fromCurrency").value;
       const to = document.getElementById("toCurrency").value;
       const converted = (amount / ratesMap[from]) * ratesMap[to];
-      document.getElementById("resultBox").textContent =
-        `${amount.toLocaleString("en-US")} ${from} = ${converted.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${to}`;
+      document.getElementById("resultBox").innerHTML =
+        `<span dir="ltr" style="unicode-bidi:isolate;">${amount.toLocaleString("en-US")} ${from} = ${converted.toLocaleString("en-US", { maximumFractionDigits: 4 })} ${to}</span>`;
     }
 
     document.getElementById("amount").addEventListener("input", convert);
