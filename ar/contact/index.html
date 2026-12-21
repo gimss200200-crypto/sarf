@@ -1,8 +1,71 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصل بنا | الصرف أول بأول</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.9;color:#0f172a;">
-  <h1>اتصل بنا</h1>
-  <p>يسعدنا تواصلكم لأي استفسار أو اقتراح أو إبلاغ عن خطأ تقني عبر البريد الإلكتروني التالي:</p>
-  <p><strong>contact@your-domain.com</strong> (استبدله ببريدك الحقيقي قبل النشر)</p>
-  <p><a href="/ar/">العودة إلى الرئيسية</a></p>
-</body></html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اتصل بنا | الصرف أول بأول</title>
+  <meta name="description" content="تواصل مع فريق الصرف أول بأول للاستفسارات، الاقتراحات، أو الإبلاغ عن ملاحظات أسعار الصرف." />
+  <style>
+    :root { --primary:#047857; --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.85; }
+    header, footer { background:var(--card); border-bottom:1px solid var(--border); }
+    footer { border-top:1px solid var(--border); border-bottom:none; margin-top:48px; }
+    .container { max-width:920px; margin:0 auto; padding:16px 20px; }
+    .nav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .brand { font-size:1.25rem; font-weight:800; color:var(--primary); text-decoration:none; }
+    .links, .footer-links { display:flex; flex-wrap:wrap; gap:16px; }
+    .links a, .footer-links a { color:var(--muted); text-decoration:none; font-weight:600; font-size:.92rem; }
+    .links a:hover, .footer-links a:hover { color:var(--primary); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:24px; margin-top:22px; }
+    .mail-box { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; padding:14px 18px; border-radius:10px; font-weight:800; margin:14px 0; }
+    .mail-box a { color:#065f46; text-decoration:none; }
+    .disclaimer { font-size:.82rem; color:#64748b; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/ar/" class="brand">الصرف أول بأول</a>
+      <nav class="links">
+        <a href="/ar/">الرئيسية</a>
+        <a href="/ar/usd-try/">USD/TRY</a>
+        <a href="/ar/eur-try/">EUR/TRY</a>
+        <a href="/ar/about/">عن الموقع</a>
+        <a href="/ar/privacy/">الخصوصية</a>
+        <a href="/ar/terms/">شروط الاستخدام</a>
+        <a href="/ar/contact/">اتصل بنا</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>اتصل بنا</h1>
+      <p>
+        نرحب بتواصلكم في منصة <strong>الصرف أول بأول</strong> لأي استفسار حول أسعار الصرف المرجعية، أو الإبلاغ عن خطأ تقني، أو إرسال ملاحظات ومقترحات التحسين، أو متابعة طلبات الخصوصية.
+      </p>
+      <div class="mail-box">
+        البريد الإلكتروني الرسمي: <a href="mailto:investor.jak1@gmail.com">investor.jak1@gmail.com</a>
+      </div>
+      <p class="links" style="color:var(--muted);font-size:.92rem;">
+        نسعى للرد على الرسائل خلال فترة مناسبة في أيام العمل. يُرجى عدم إرسال بيانات مصرفية أو كلمات مرور عبر البريد الإلكتروني.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="/ar/about/">عن الموقع</a>
+        <a href="/ar/privacy/">سياسة الخصوصية</a>
+        <a href="/ar/terms/">شروط الاستخدام</a>
+        <a href="/ar/contact/">اتصل بنا</a>
+      </div>
+      <p class="disclaimer">
+        الأسعار إرشادية وليست للتداول. © الصرف أول بأول
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
